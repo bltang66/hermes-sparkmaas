@@ -32,7 +32,10 @@ Main agent chat requests omit temperature and use `max_completion_tokens`.
 Their default output budget is 8192 tokens, including reasoning; an explicit
 Hermes output budget takes precedence. A long reasoning response may require
 a larger budget. The auxiliary model is `spark-x2.6-4b`; Hermes manages auxiliary
-request parameters separately.
+request parameters separately. The plugin opts auxiliary requests into forwarding
+an explicit output budget. On the tested Hermes versions, the auxiliary path uses
+Spark's legacy-compatible `max_tokens` field; omitting the budget leaves the
+service default in effect. Auxiliary temperature handling remains managed by Hermes.
 
 ## Data and credentials
 

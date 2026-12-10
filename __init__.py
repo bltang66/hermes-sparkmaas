@@ -54,5 +54,6 @@ register_provider(SparkMaaSProfile(
     },
     fixed_temperature=OMIT_TEMPERATURE,
     default_max_tokens=8192,
+    forwards_max_tokens=True,
     default_aux_model="spark-x2.6-4b",
 ))

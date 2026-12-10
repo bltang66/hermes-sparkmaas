@@ -89,6 +89,39 @@ def test_explicit_budget(profile, budget):
     assert build(profile, max_tokens=budget)["max_completion_tokens"] == budget
 
 
+@pytest.mark.parametrize("model", ["spark-x2.6", "spark-x2.6-4b"])
+@pytest.mark.parametrize("enabled", [False, True])
+@pytest.mark.parametrize("budget", [None, 1, 2048, 8192])
+def test_auxiliary_explicit_budget(profile, monkeypatch, model, enabled, budget):
+    from agent import auxiliary_client
+
+    # Generic auxiliary routes use the legacy-compatible field. Keep unrelated
+    # ambient endpoint configuration out of the host's field-selection heuristic.
+    monkeypatch.setattr(auxiliary_client, "_current_custom_base_url", lambda: "")
+    messages = [{"role": "user", "content": '摘要：中文🙂\n"quoted"\\path'}]
+    original = copy.deepcopy(messages)
+    result = auxiliary_client._build_call_kwargs(
+        provider=profile.name, model=model, messages=messages,
+        max_tokens=budget, reasoning_config={"enabled": enabled},
+        base_url=profile.base_url, task="compression",
+    )
+    if budget is None:
+        assert "max_tokens" not in result and "max_completion_tokens" not in result
+    else:
+        assert result["max_tokens"] == budget
+        assert "max_completion_tokens" not in result
+    assert result["extra_body"]["thinking"] == {"type": "enabled" if enabled else "disabled"}
+    assert result["messages"] == original and messages == original
+
+
+def test_auxiliary_budget_opt_in_is_provider_scoped(profile):
+    from agent.auxiliary_profile_gates import profile_forwards_max_tokens
+
+    assert profile_forwards_max_tokens("sparkmaas")
+    assert profile_forwards_max_tokens("spark-maas")
+    assert not profile_forwards_max_tokens("unregistered-budget-test-provider")
+
+
 def test_explicit_body_override_is_preserved(profile):
     overrides = {"extra_body": {"thinking": {"type": "auto"}, "custom_field": "测试\n\""}}
     before = copy.deepcopy(overrides)
