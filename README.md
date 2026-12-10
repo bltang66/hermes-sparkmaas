@@ -3,9 +3,15 @@
 A standalone model-provider plugin for iFlytek Spark MaaS. It adds `spark-x2.6`
 and `spark-x2.6-4b` to Hermes through its existing provider interface.
 
-## Local installation
+## Installation
 
-Copy this directory to `plugins/model-providers/sparkmaas` inside the Hermes
+Install from the standalone repository:
+
+```text
+hermes plugins install https://github.com/bltang66/hermes-sparkmaas
+```
+
+For a local installation, copy this directory to `plugins/model-providers/sparkmaas` inside the Hermes
 profile you intend to use. The directory must contain `__init__.py` and
 `plugin.yaml`. Restart Hermes after installing it.
 
@@ -39,8 +45,9 @@ service default in effect. Auxiliary temperature handling remains managed by Her
 
 ## Data and credentials
 
-Hermes sends prompts, conversation history and any enabled tool declarations
-and results to the Spark MaaS API. Requests may consume the user's MaaS quota.
+Hermes sends prompts, conversation history, any enabled tool declarations and
+results, and the API key for authentication to the Spark MaaS API at
+`maas-api.cn-huabei-1.xf-yun.com`. Requests may consume the user's MaaS quota.
 The plugin declares its API-key variable and leaves credential resolution to
 Hermes. It does not read credential files, add tools or telemetry, start
 background processes, or update itself.
