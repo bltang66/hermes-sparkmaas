@@ -47,9 +47,16 @@ def build(profile, model="spark-x2.6", messages=None, **params):
 
 
 def test_discovery_and_catalog(profile):
+    from hermes_cli.models_catalog_static import listed_canonical_providers
+
     assert get_provider_profile("spark-maas") is profile
     assert [p.name for p in list_providers()].count("sparkmaas") == 1
+    rows = [p for p in listed_canonical_providers() if p.slug == "sparkmaas"]
+    assert [(p.label, p.tui_desc) for p in rows] == [
+        ("Spark MaaS", "Spark MaaS (X2.6, X2.6-4B, Direct API)")
+    ]
     assert profile.fallback_models == ("spark-x2.6", "spark-x2.6-4b")
+    assert tuple(profile.model_capabilities) == profile.fallback_models
     assert profile.default_aux_model == "spark-x2.6-4b"
     assert profile.env_vars == profile.secret_env_vars == ("SPARKMAAS_API_KEY",)
     assert not profile.supports_model_listing

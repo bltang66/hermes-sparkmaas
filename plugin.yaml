@@ -1,7 +1,7 @@
 name: sparkmaas
 kind: model-provider
-version: "0.1.0"
-description: iFlytek Spark X2.6 and X2.6-4B through MaaS Chat Completions.
+version: "0.1.1"
+description: Spark MaaS direct API access to iFlytek Spark models via Chat Completions.
 author: bltang66
 requires_hermes: ">=1.0.0"
 requires_env:

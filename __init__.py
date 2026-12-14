@@ -5,6 +5,10 @@ from urllib.parse import urlsplit
 from providers import register_provider
 from providers.base import OMIT_TEMPERATURE, ProviderProfile
 
+_DISPLAY_NAME = "Spark MaaS"
+_MODEL_IDS = ("spark-x2.6", "spark-x2.6-4b")
+_MODEL_LABELS = ", ".join(model.removeprefix("spark-").upper() for model in _MODEL_IDS)
+
 
 class SparkMaaSProfile(ProviderProfile):
     """Translate Hermes's thinking switch without sending effort levels to Spark."""
@@ -31,18 +35,18 @@ class SparkMaaSProfile(ProviderProfile):
 register_provider(SparkMaaSProfile(
     name="sparkmaas",
     aliases=("spark-maas",),
-    display_name="SparkMaaS",
-    description="iFlytek Spark X2.6 and X2.6-4B via MaaS Chat Completions",
+    display_name=_DISPLAY_NAME,
+    description=f"{_DISPLAY_NAME} ({_MODEL_LABELS}, Direct API)",
     signup_url="https://spark-model.xf-yun.com/modelSquare",
     auth_type="api_key",
     env_vars=("SPARKMAAS_API_KEY",),
     secret_env_vars=("SPARKMAAS_API_KEY",),
     base_url="https://maas-api.cn-huabei-1.xf-yun.com/v2",
     api_mode="chat_completions",
-    # This plugin deliberately offers a curated two-model catalog.
+    # Keep discovery independent of the remote /models endpoint.
     supports_model_listing=False,
     supports_health_check=False,
-    fallback_models=("spark-x2.6", "spark-x2.6-4b"),
+    fallback_models=_MODEL_IDS,
     model_capabilities={
         model: {
             "supports_reasoning": True,
@@ -50,7 +54,7 @@ register_provider(SparkMaaSProfile(
             "supports_tools": True,
             "context_window": 1024000,
         }
-        for model in ("spark-x2.6", "spark-x2.6-4b")
+        for model in _MODEL_IDS
     },
     fixed_temperature=OMIT_TEMPERATURE,
     default_max_tokens=8192,

@@ -1,7 +1,6 @@
-# SparkMaaS for Hermes
+# Spark MaaS for Hermes
 
-A standalone model-provider plugin for iFlytek Spark MaaS. It adds `spark-x2.6`
-and `spark-x2.6-4b` to Hermes through its existing provider interface.
+A standalone model-provider plugin for direct access to iFlytek Spark models via MaaS.
 
 ## Installation
 
@@ -17,7 +16,8 @@ profile you intend to use. The directory must contain `__init__.py` and
 
 Set `SPARKMAAS_API_KEY` through Hermes's credential configuration for that
 profile, using the MaaS API key without the `Bearer ` prefix. Select
-`sparkmaas` with `hermes model`, then choose either model. A successful chat
+**Spark MaaS** with `hermes model`, then choose a model. The provider ID remains
+`sparkmaas`. A successful chat
 verifies the credential; the static model list is not an authentication check.
 
 The plugin uses `https://maas-api.cn-huabei-1.xf-yun.com/v2` and the Chat
@@ -53,6 +53,10 @@ Hermes. It does not read credential files, add tools or telemetry, start
 background processes, or update itself.
 
 ## Development
+
+The picker lists models in the order declared in `_MODEL_IDS` in `__init__.py`.
+When adding a model, check that its capabilities match the shared defaults
+and update the catalog expectations in the tests.
 
 The manifest targets Hermes 1.0.0 or newer. Use Hermes's managed test environment
 and canonical runner from the Hermes checkout:
